@@ -50,10 +50,41 @@ def _cmd_benchmark(args: argparse.Namespace) -> int:
         review_capacity=args.review_capacity,
         label_delay_periods=args.label_delay,
         min_label_coverage=args.min_label_coverage,
+        minutes_per_alert=args.minutes_per_alert,
         seed=args.seed,
     )
     result = run_benchmark(df, config, columns)
     paths = write_outputs(result, args.out, args.data, file_sha256(args.data))
+    print(f"wrote {paths['report'].as_posix()}")
+    return 0
+
+
+def _cmd_drift(args: argparse.Namespace) -> int:
+    import pandas as pd
+
+    from ppit.drift import DriftConfig, run_drift, write_outputs
+
+    columns = _columns(args)
+    df = load_transactions(args.data, columns)
+    if args.scores:
+        if not args.alert_col:
+            raise ValueError("--scores needs --alert-col to name the 0/1 alert column in the scores file.")
+        scores = pd.read_csv(args.scores, dtype={columns.transaction_id: str})
+        for name in (columns.transaction_id, args.alert_col):
+            if name not in scores.columns:
+                raise ValueError(f"{args.scores}: column '{name}' not found.")
+        df = df.merge(scores[[columns.transaction_id, args.alert_col]], on=columns.transaction_id, how="left")
+    config = DriftConfig(
+        reference_end=args.reference_end,
+        recent_start=args.recent_start,
+        reference_start=args.reference_start,
+        recent_end=args.recent_end,
+        categorical=[name for name in (args.categorical or "").split(",") if name],
+        alert_col=args.alert_col,
+        period=args.period,
+    )
+    result = run_drift(df, config, columns)
+    paths = write_outputs(result, args.out, args.data, file_sha256(args.data), args.scores)
     print(f"wrote {paths['report'].as_posix()}")
     return 0
 
@@ -83,9 +114,28 @@ def build_parser() -> argparse.ArgumentParser:
     benchmark.add_argument("--review-capacity", type=int, default=25, help="alerts a reviewer can examine per period")
     benchmark.add_argument("--label-delay", type=int, default=1, help="periods before outcomes are known")
     benchmark.add_argument("--min-label-coverage", type=float, default=0.8)
+    benchmark.add_argument(
+        "--minutes-per-alert", type=float, default=20.0, help="assumed review time per alert, for workload hours"
+    )
     benchmark.add_argument("--seed", type=int, default=0)
     _add_column_options(benchmark)
     benchmark.set_defaults(func=_cmd_benchmark)
+
+    drift = commands.add_parser(
+        "drift", help="compare recent transactions with a reference period and write a report"
+    )
+    drift.add_argument("--data", required=True, help="transaction CSV file")
+    drift.add_argument("--out", required=True, help="directory to write the report to")
+    drift.add_argument("--reference-end", required=True, help="first day after the reference period (YYYY-MM-DD)")
+    drift.add_argument("--reference-start", help="first day of the reference period (default: start of file)")
+    drift.add_argument("--recent-start", help="first day of the recent period (default: last 90 days of file)")
+    drift.add_argument("--recent-end", help="last day of the recent period (default: end of file)")
+    drift.add_argument("--categorical", help="comma-separated categorical columns to compare")
+    drift.add_argument("--scores", help="CSV with transaction IDs and an alert column, e.g. scored_transactions.csv")
+    drift.add_argument("--alert-col", help="0/1 column marking transactions a model alerted on")
+    drift.add_argument("--period", choices=["M", "Q"], default="M", help="period for the over-time table")
+    _add_column_options(drift, with_label=False)
+    drift.set_defaults(func=_cmd_drift)
 
     return parser
 

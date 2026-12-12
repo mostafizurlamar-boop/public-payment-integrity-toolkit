@@ -51,22 +51,26 @@ def line_chart_svg(
     title: str,
     y_label: str,
     scale: str = "count",
+    reference_lines: dict[str, float] | None = None,
 ) -> str:
     """Return an SVG line chart with one line per entry in ``series``.
 
     Missing values (``None`` or NaN) leave a gap in the line. ``scale`` is
     ``"count"`` (axis fitted to the data), ``"percent"`` (0-1 values shown as
-    0%-100%) or ``"unit"`` (0-1 values shown as decimals).
+    0%-100%), ``"unit"`` (0-1 values shown as decimals) or ``"decimal"``
+    (axis fitted to the data, two decimal places). ``reference_lines`` maps a
+    name to a value and draws each as a dashed line labelled with both.
     """
-    if scale not in ("count", "percent", "unit"):
-        raise ValueError("scale must be 'count', 'percent' or 'unit'")
+    if scale not in ("count", "percent", "unit", "decimal"):
+        raise ValueError("scale must be 'count', 'percent', 'unit' or 'decimal'")
+    reference_lines = reference_lines or {}
     if not 1 <= len(series) <= len(SERIES_COLORS):
         raise ValueError(f"line_chart_svg supports 1 to {len(SERIES_COLORS)} series")
     width, height = 760, 380
     left, right, top, bottom = 64, 24, 92, 48
     plot_w, plot_h = width - left - right, height - top - bottom
 
-    values = [v for ys in series.values() for v in ys if not _missing(v)]
+    values = [v for ys in series.values() for v in ys if not _missing(v)] + list(reference_lines.values())
     if scale in ("percent", "unit"):
         ticks = [0.0, 0.25, 0.5, 0.75, 1.0]
     else:
@@ -88,9 +92,10 @@ def line_chart_svg(
         f'<text x="{left}" y="24" {FONT} font-size="15" font-weight="600" fill="{TEXT_PRIMARY}">{escape(title)}</text>',
     ]
 
-    # Legend: one row under the title. Marker shape repeats the identity carried by colour.
+    # Legend: one row under the title, omitted for a single series. Marker shape repeats the
+    # identity carried by colour.
     legend_x = float(left)
-    for index, name in enumerate(series):
+    for index, name in enumerate(series if len(series) > 1 else []):
         color = SERIES_COLORS[index]
         parts.append(
             f'<line x1="{legend_x:.1f}" y1="48" x2="{legend_x + 22:.1f}" y2="48" stroke="{color}" '
@@ -104,7 +109,7 @@ def line_chart_svg(
 
     for tick in ticks:
         y = y_at(tick)
-        label = {"percent": f"{tick:.0%}", "unit": f"{tick:.2f}", "count": f"{tick:,.0f}"}[scale]
+        label = {"percent": f"{tick:.0%}", "count": f"{tick:,.0f}"}.get(scale, f"{tick:.2f}")
         parts.append(f'<line x1="{left}" y1="{y:.1f}" x2="{width - right}" y2="{y:.1f}" stroke="{GRID}" stroke-width="1"/>')
         parts.append(
             f'<text x="{left - 8}" y="{y + 4:.1f}" {FONT} font-size="11" text-anchor="end" '
@@ -113,6 +118,17 @@ def line_chart_svg(
     parts.append(
         f'<text x="{left}" y="{top - 10}" {FONT} font-size="11" fill="{TEXT_SECONDARY}">{escape(y_label)}</text>'
     )
+
+    for name, value in reference_lines.items():
+        y = y_at(value)
+        parts.append(
+            f'<line x1="{left}" y1="{y:.1f}" x2="{width - right}" y2="{y:.1f}" stroke="{TEXT_SECONDARY}" '
+            'stroke-width="1.5" stroke-dasharray="6 4"/>'
+        )
+        parts.append(
+            f'<text x="{width - right}" y="{y - 5:.1f}" {FONT} font-size="11" text-anchor="end" '
+            f'fill="{TEXT_SECONDARY}">{escape(name)} ({value:g})</text>'
+        )
 
     every = max(1, math.ceil(n / 12))
     for i, label in enumerate(x_labels):

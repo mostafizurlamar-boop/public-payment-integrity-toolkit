@@ -57,6 +57,9 @@ class BenchmarkConfig:
     min_label_coverage: float = 0.8
     """Precision and recall are reported for a period only if at least this
     share of its transactions has a known label."""
+    minutes_per_alert: float = 20.0
+    """Assumed reviewer time per alert, used only to convert alert counts into
+    hours. Replace it with a figure from your own review records."""
     seed: int = 0
 
 
@@ -116,6 +119,7 @@ def _period_row(scores: np.ndarray, labels: np.ndarray, threshold: float, config
     row.update(m.threshold_metrics(scores, labels, threshold))
     row.update(m.top_k_metrics(scores, labels, config.review_capacity))
     row["average_precision"] = m.average_precision(scores, labels)
+    row.update(m.workload_metrics(scores, labels, threshold, config.review_capacity, config.minutes_per_alert))
     if not row["labels_reliable"]:
         for name in m.LABEL_BASED:
             row[name] = float("nan")
@@ -129,6 +133,8 @@ def _pooled(rows: pd.DataFrame) -> dict:
         "periods_with_reliable_labels": int(len(reliable)),
         "total_alerts": int(rows["n_alerts"].sum()),
         "mean_alerts_per_period": float(rows["n_alerts"].mean()),
+        "total_review_hours": float(rows["review_hours"].sum()),
+        "periods_over_capacity": int((rows["alerts_over_capacity"] > 0).sum()),
     }
     if len(reliable):
         first, last = reliable.iloc[0], reliable.iloc[-1]
@@ -140,6 +146,9 @@ def _pooled(rows: pd.DataFrame) -> dict:
                 ),
                 "pooled_recall": m.ratio(reliable["alert_true_positives"].sum(), positives),
                 "pooled_recall_at_k": m.ratio(reliable["top_k_true_positives"].sum(), positives),
+                "pooled_alerts_per_true_positive": m.ratio(
+                    reliable["alerts_with_known_outcome"].sum(), reliable["alert_true_positives"].sum()
+                ),
                 "first_period": str(first["period"]),
                 "last_period": str(last["period"]),
                 "first_period_precision": float(first["precision"]),
@@ -172,6 +181,8 @@ def run_benchmark(
         raise ValueError("alert_rate must be between 0 and 1")
     if config.review_capacity < 1:
         raise ValueError("review_capacity must be at least 1")
+    if config.minutes_per_alert <= 0:
+        raise ValueError("minutes_per_alert must be greater than 0")
 
     dates = pd.to_datetime(df[columns.date])
     labels = df[columns.label].to_numpy(dtype=float)
@@ -209,7 +220,22 @@ def run_benchmark(
         )
 
     rows: list[dict] = []
-    scored_parts: list[pd.DataFrame] = []
+    initial_alert = (static_scores[in_initial_window] >= static_threshold).astype(int)
+    scored_parts: list[pd.DataFrame] = [
+        pd.DataFrame(
+            {
+                columns.transaction_id: df.loc[in_initial_window, columns.transaction_id].to_numpy(),
+                columns.date: dates[in_initial_window].dt.strftime("%Y-%m-%d").to_numpy(),
+                "period": periods[in_initial_window].astype(str).to_numpy(),
+                "window": "training",
+                columns.label: labels[in_initial_window],
+                "score_static": np.round(static_scores[in_initial_window], 6),
+                "alert_static": initial_alert,
+                "score_retrained": np.round(static_scores[in_initial_window], 6),
+                "alert_retrained": initial_alert,
+            }
+        )
+    ]
     for period in eval_periods:
         in_period = (periods == period).to_numpy()
         y = labels[in_period]
@@ -233,6 +259,7 @@ def run_benchmark(
                 columns.transaction_id: df.loc[in_period, columns.transaction_id].to_numpy(),
                 columns.date: dates[in_period].dt.strftime("%Y-%m-%d").to_numpy(),
                 "period": str(period),
+                "window": "evaluation",
                 columns.label: y,
             }
         )

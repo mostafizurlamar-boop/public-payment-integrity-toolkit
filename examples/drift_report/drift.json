@@ -1,0 +1,225 @@
+{
+  "config": {
+    "reference_end": "2024-01-01",
+    "recent_start": "2024-10-01",
+    "reference_start": null,
+    "recent_end": null,
+    "categorical": [
+      "payment_method",
+      "department_id"
+    ],
+    "alert_col": "alert_static",
+    "period": "M",
+    "thresholds": {
+      "psi_moderate": 0.1,
+      "psi_material": 0.25,
+      "relative_moderate": 0.2,
+      "relative_material": 0.5,
+      "new_vendor_moderate": 0.05,
+      "new_vendor_material": 0.15,
+      "concentration_moderate": 0.05,
+      "concentration_material": 0.1
+    }
+  },
+  "windows": {
+    "reference_start": "2023-01-02",
+    "reference_end_exclusive": "2024-01-01",
+    "recent_start": "2024-10-01",
+    "recent_end": "2024-12-31",
+    "n_reference": 7967,
+    "n_recent": 2709
+  },
+  "notes": [],
+  "checks": [
+    {
+      "area": "Payment amounts",
+      "measure": "Distribution of payment amounts",
+      "reference": "median 2,453.63; 95th percentile 14,620.60",
+      "recent": "median 2,850.21; 95th percentile 13,792.77",
+      "statistic": "PSI 0.017; KS 0.058",
+      "p_value": 2.0472718843838727e-06,
+      "level": "stable",
+      "statement": "The recent distribution of payment amounts is similar to the reference period."
+    },
+    {
+      "area": "Payment frequency",
+      "measure": "Payments per week",
+      "reference": "153.2 per week",
+      "recent": "206.1 per week",
+      "statistic": "change +34.5%",
+      "p_value": null,
+      "level": "moderate",
+      "statement": "The recent weekly number of payments differs moderately from the reference period."
+    },
+    {
+      "area": "Payment frequency",
+      "measure": "Payments per active vendor per month",
+      "reference": "mean 2.89; 12.5% of vendor-months with 6 or more",
+      "recent": "mean 2.91; 13.1% of vendor-months with 6 or more",
+      "statistic": "PSI 0.008",
+      "p_value": null,
+      "level": "stable",
+      "statement": "How often individual vendors are paid in the recent period is similar to the reference period."
+    },
+    {
+      "area": "Vendor activity",
+      "measure": "Payments to vendors not seen in the reference period",
+      "reference": "356 vendors active",
+      "recent": "16.0% of payments and 17.0% of value go to 72 vendors not seen before",
+      "statistic": "share 0.160",
+      "p_value": null,
+      "level": "material",
+      "statement": "A large share of recent payments goes to vendors that were absent from the reference period."
+    },
+    {
+      "area": "Vendor activity",
+      "measure": "Share of total value paid to the 10 largest vendors",
+      "reference": "22.7%",
+      "recent": "20.3%",
+      "statistic": "change -2.4 points",
+      "p_value": null,
+      "level": "stable",
+      "statement": "The concentration of spending among the largest vendors is similar to the reference period."
+    },
+    {
+      "area": "Categories",
+      "measure": "Mix of values in 'payment_method'",
+      "reference": "most common: ach (55.1%)",
+      "recent": "most common: ach (54.3%)",
+      "statistic": "PSI 1.957",
+      "p_value": 0.0,
+      "level": "material",
+      "statement": "The recent mix of values in 'payment_method' differs materially from the reference period. Values not present in the reference period: instant_transfer."
+    },
+    {
+      "area": "Categories",
+      "measure": "Mix of values in 'department_id'",
+      "reference": "most common: D10 (11.3%)",
+      "recent": "most common: D10 (10.4%)",
+      "statistic": "PSI 0.006",
+      "p_value": 0.36601523606234115,
+      "level": "stable",
+      "statement": "The recent mix of values in 'department_id' is similar to the reference period."
+    },
+    {
+      "area": "Model alert rate",
+      "measure": "Share of transactions alerted ('alert_static')",
+      "reference": "2.01% (160 of 7,967)",
+      "recent": "2.62% (71 of 2,709)",
+      "statistic": "change +30.5%",
+      "p_value": 0.05834115119032524,
+      "level": "stable",
+      "statement": "The model's recent alert rate is similar to the reference period."
+    }
+  ],
+  "by_period": [
+    {
+      "period": "2024-01",
+      "n_transactions": 725,
+      "median_amount": 2950.0,
+      "amount_psi": 0.028457615643491852,
+      "new_vendor_share": 0.01793103448275862,
+      "alert_rate": 0.022068965517241378
+    },
+    {
+      "period": "2024-02",
+      "n_transactions": 742,
+      "median_amount": 2304.125,
+      "amount_psi": 0.01595475207858326,
+      "new_vendor_share": 0.02425876010781671,
+      "alert_rate": 0.02830188679245283
+    },
+    {
+      "period": "2024-03",
+      "n_transactions": 764,
+      "median_amount": 2208.31,
+      "amount_psi": 0.020212011945855056,
+      "new_vendor_share": 0.031413612565445025,
+      "alert_rate": 0.020942408376963352
+    },
+    {
+      "period": "2024-04",
+      "n_transactions": 795,
+      "median_amount": 2575.6,
+      "amount_psi": 0.01874871011143902,
+      "new_vendor_share": 0.06666666666666667,
+      "alert_rate": 0.01761006289308176
+    },
+    {
+      "period": "2024-05",
+      "n_transactions": 783,
+      "median_amount": 2657.81,
+      "amount_psi": 0.02439925784763731,
+      "new_vendor_share": 0.06768837803320563,
+      "alert_rate": 0.03065134099616858
+    },
+    {
+      "period": "2024-06",
+      "n_transactions": 848,
+      "median_amount": 2456.0699999999997,
+      "amount_psi": 0.030972542250220437,
+      "new_vendor_share": 0.08608490566037735,
+      "alert_rate": 0.027122641509433963
+    },
+    {
+      "period": "2024-07",
+      "n_transactions": 808,
+      "median_amount": 2781.855,
+      "amount_psi": 0.021774648711707523,
+      "new_vendor_share": 0.09653465346534654,
+      "alert_rate": 0.023514851485148515
+    },
+    {
+      "period": "2024-08",
+      "n_transactions": 834,
+      "median_amount": 2992.63,
+      "amount_psi": 0.03300261853916048,
+      "new_vendor_share": 0.10431654676258993,
+      "alert_rate": 0.026378896882494004
+    },
+    {
+      "period": "2024-09",
+      "n_transactions": 859,
+      "median_amount": 2710.33,
+      "amount_psi": 0.020992716265961796,
+      "new_vendor_share": 0.1408614668218859,
+      "alert_rate": 0.020954598370197905
+    },
+    {
+      "period": "2024-10",
+      "n_transactions": 924,
+      "median_amount": 2711.635,
+      "amount_psi": 0.023031149696783312,
+      "new_vendor_share": 0.1590909090909091,
+      "alert_rate": 0.03463203463203463
+    },
+    {
+      "period": "2024-11",
+      "n_transactions": 894,
+      "median_amount": 3107.52,
+      "amount_psi": 0.03347186838598038,
+      "new_vendor_share": 0.14093959731543623,
+      "alert_rate": 0.016778523489932886
+    },
+    {
+      "period": "2024-12",
+      "n_transactions": 891,
+      "median_amount": 2835.82,
+      "amount_psi": 0.010002571251935611,
+      "new_vendor_share": 0.17957351290684623,
+      "alert_rate": 0.026936026936026935
+    }
+  ],
+  "data": {
+    "file": "examples/data/synthetic_payments.csv",
+    "sha256": "9dd7cc459e2778fd170c9dd3120cb1bbaaacc3cef5a669257a5467307a89d752"
+  },
+  "environment": {
+    "public-payment-integrity-toolkit": "0.2.0",
+    "python": "3.12.10",
+    "numpy": "2.5.4",
+    "pandas": "3.1.1",
+    "scikit-learn": "1.9.1",
+    "scipy": "1.18.1"
+  }
+}

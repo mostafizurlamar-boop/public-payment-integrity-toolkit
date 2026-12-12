@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 380" width="760" height="380" role="img" aria-label="Payment amounts compared with the reference period">
+<rect width="760" height="380" fill="#ffffff"/>
+<text x="64" y="24" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="600" fill="#191919">Payment amounts compared with the reference period</text>
+<line x1="64" y1="332.0" x2="736" y2="332.0" stroke="#e6e6e6" stroke-width="1"/>
+<text x="56" y="336.0" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" text-anchor="end" fill="#666666">0.00</text>
+<line x1="64" y1="252.0" x2="736" y2="252.0" stroke="#e6e6e6" stroke-width="1"/>
+<text x="56" y="256.0" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" text-anchor="end" fill="#666666">0.10</text>
+<line x1="64" y1="172.0" x2="736" y2="172.0" stroke="#e6e6e6" stroke-width="1"/>
+<text x="56" y="176.0" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" text-anchor="end" fill="#666666">0.20</text>
+<line x1="64" y1="92.0" x2="736" y2="92.0" stroke="#e6e6e6" stroke-width="1"/>
+<text x="56" y="96.0" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" text-anchor="end" fill="#666666">0.30</text>
+<text x="64" y="82" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" fill="#666666">Population Stability Index (0 = identical)</text>
+<line x1="64" y1="252.0" x2="736" y2="252.0" stroke="#666666" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="736" y="247.0" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" text-anchor="end" fill="#666666">moderate (0.1)</text>
+<line x1="64" y1="132.0" x2="736" y2="132.0" stroke="#666666" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="736" y="127.0" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" text-anchor="end" fill="#666666">material (0.25)</text>
+<text x="92.0" y="352" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" text-anchor="middle" fill="#666666">2024-01</text>
+<text x="148.0" y="352" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" text-anchor="middle" fill="#666666">2024-02</text>
+<text x="204.0" y="352" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" text-anchor="middle" fill="#666666">2024-03</text>
+<text x="260.0" y="352" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" text-anchor="middle" fill="#666666">2024-04</text>
+<text x="316.0" y="352" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" text-anchor="middle" fill="#666666">2024-05</text>
+<text x="372.0" y="352" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" text-anchor="middle" fill="#666666">2024-06</text>
+<text x="428.0" y="352" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" text-anchor="middle" fill="#666666">2024-07</text>
+<text x="484.0" y="352" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" text-anchor="middle" fill="#666666">2024-08</text>
+<text x="540.0" y="352" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" text-anchor="middle" fill="#666666">2024-09</text>
+<text x="596.0" y="352" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" text-anchor="middle" fill="#666666">2024-10</text>
+<text x="652.0" y="352" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" text-anchor="middle" fill="#666666">2024-11</text>
+<text x="708.0" y="352" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" text-anchor="middle" fill="#666666">2024-12</text>
+<polyline points="92.0,309.2 148.0,319.2 204.0,315.8 260.0,317.0 316.0,312.5 372.0,307.2 428.0,314.6 484.0,305.6 540.0,315.2 596.0,313.6 652.0,305.2 708.0,324.0" fill="none" stroke="#257de0" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="92.0" cy="309.2" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<circle cx="148.0" cy="319.2" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<circle cx="204.0" cy="315.8" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<circle cx="260.0" cy="317.0" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<circle cx="316.0" cy="312.5" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<circle cx="372.0" cy="307.2" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<circle cx="428.0" cy="314.6" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<circle cx="484.0" cy="305.6" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<circle cx="540.0" cy="315.2" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<circle cx="596.0" cy="313.6" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<circle cx="652.0" cy="305.2" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<circle cx="708.0" cy="324.0" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+</svg>

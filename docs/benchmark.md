@@ -39,6 +39,19 @@ Set the delay to match how long reviews take at your institution. A delay that i
 
 **Average precision.** A threshold-free summary of how well known positives are ranked above other transactions.
 
+### Reviewer workload
+
+Alert counts are converted into the terms a review team plans with.
+
+| Measure | Meaning |
+|---|---|
+| Review hours | Alerts multiplied by `--minutes-per-alert` (default 20). The figure is an assumption supplied to the run. Replace it with one from your own review records. |
+| Alerts over capacity | Alerts in the period beyond `--review-capacity`. |
+| Alerts reviewed per known positive found | Alerts with a known outcome divided by the known positives among them. |
+| Alerts needed to reach 50% or 80% recall | Working down from the highest score, the number of transactions a reviewer must examine before half, or four-fifths, of the period's known positives have been seen. This does not depend on the threshold. |
+
+The last three need labels and are withheld under the same rule as precision and recall.
+
 ### When precision and recall are reported
 
 They are computed only from transactions with a known label, and only for periods in which at least `--min-label-coverage` of transactions (default 80%) have one and at least one known positive exists. Otherwise the report shows `n/a` and says why.

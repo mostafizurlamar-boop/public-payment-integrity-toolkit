@@ -64,7 +64,8 @@ def _command(result: BenchmarkResult, data_path: str, out_dir: str) -> str:
     return (
         f"ppit benchmark --data {data_path} --out {out_dir} --train-end {result.data_info['train_end']} "
         f"--period {c.period} --alert-rate {c.alert_rate} --review-capacity {c.review_capacity} "
-        f"--label-delay {c.label_delay_periods} --min-label-coverage {c.min_label_coverage} --seed {c.seed}"
+        f"--label-delay {c.label_delay_periods} --min-label-coverage {c.min_label_coverage} "
+        f"--minutes-per-alert {c.minutes_per_alert:g} --seed {c.seed}"
     )
 
 
@@ -196,6 +197,58 @@ def render_report(result: BenchmarkResult, data_path: str, data_sha256: str, out
         "",
     ]
 
+    def count(value: float) -> str:
+        return "n/a" if math.isnan(value) else f"{value:,.0f}"
+
+    out += [
+        "## Reviewer workload",
+        "",
+        f"Review capacity is set at {c.review_capacity} alerts per {unit}, and each alert is assumed to take "
+        f"{c.minutes_per_alert:g} minutes to review. Both figures are inputs to this run, not measurements. "
+        "Replace them with figures from your own review records.",
+        "",
+    ]
+    for name in ("static", "retrained"):
+        rows = by_strategy(name)
+        s = result.summary[name]
+        out += [
+            f"**{STRATEGIES[name]}**",
+            "",
+            table(
+                [
+                    "Period",
+                    "Alerts",
+                    "Review hours",
+                    "Alerts over capacity",
+                    "Alerts reviewed per known positive found",
+                    "Alerts needed to reach 50% recall",
+                    "Alerts needed to reach 80% recall",
+                ],
+                [
+                    [
+                        p,
+                        int(r["n_alerts"]),
+                        f"{r['review_hours']:.1f}",
+                        int(r["alerts_over_capacity"]),
+                        "n/a" if math.isnan(r["alerts_per_true_positive"]) else f"{r['alerts_per_true_positive']:.1f}",
+                        count(r["alerts_for_recall_50"]),
+                        count(r["alerts_for_recall_80"]),
+                    ]
+                    for p, r in rows.iterrows()
+                ],
+            ),
+            "",
+            f"Total review time across {s['periods_evaluated']} periods: {s['total_review_hours']:.1f} hours. "
+            f"Alerts exceeded capacity in {s['periods_over_capacity']} of {s['periods_evaluated']} periods.",
+            "",
+        ]
+    out += [
+        "The last two columns do not depend on the threshold. They give the number of transactions a "
+        "reviewer would have to work through, starting from the highest score, before reaching half or "
+        "four-fifths of the period's known positives.",
+        "",
+    ]
+
     for name in STRATEGIES:
         rows = by_strategy(name)
         out += [
@@ -285,7 +338,7 @@ def render_report(result: BenchmarkResult, data_path: str, data_sha256: str, out
         table(["Software", "Version"], [[k, v] for k, v in environment().items()]),
         "",
         "Files written alongside this report: `metrics_by_period.csv` (every number in the tables above), "
-        "`scored_transactions.csv` (scores and alert flags for each evaluated transaction), `results.json` "
+        "`scored_transactions.csv` (scores and alert flags for each transaction in the training and evaluation windows), `results.json` "
         "(settings, summary and metrics in machine-readable form), and the three charts. The report contains "
         "no timestamp, so a repeat run with the same inputs and library versions produces identical files.",
         "",

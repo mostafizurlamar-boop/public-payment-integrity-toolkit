@@ -1,0 +1,9 @@
+area,measure,reference,recent,statistic,p_value,level,statement
+Payment amounts,Distribution of payment amounts,"median 2,453.63; 95th percentile 14,620.60","median 2,850.21; 95th percentile 13,792.77",PSI 0.017; KS 0.058,2.04727e-06,stable,The recent distribution of payment amounts is similar to the reference period.
+Payment frequency,Payments per week,153.2 per week,206.1 per week,change +34.5%,,moderate,The recent weekly number of payments differs moderately from the reference period.
+Payment frequency,Payments per active vendor per month,mean 2.89; 12.5% of vendor-months with 6 or more,mean 2.91; 13.1% of vendor-months with 6 or more,PSI 0.008,,stable,How often individual vendors are paid in the recent period is similar to the reference period.
+Vendor activity,Payments to vendors not seen in the reference period,356 vendors active,16.0% of payments and 17.0% of value go to 72 vendors not seen before,share 0.160,,material,A large share of recent payments goes to vendors that were absent from the reference period.
+Vendor activity,Share of total value paid to the 10 largest vendors,22.7%,20.3%,change -2.4 points,,stable,The concentration of spending among the largest vendors is similar to the reference period.
+Categories,Mix of values in 'payment_method',most common: ach (55.1%),most common: ach (54.3%),PSI 1.957,0,material,The recent mix of values in 'payment_method' differs materially from the reference period. Values not present in the reference period: instant_transfer.
+Categories,Mix of values in 'department_id',most common: D10 (11.3%),most common: D10 (10.4%),PSI 0.006,0.366015,stable,The recent mix of values in 'department_id' is similar to the reference period.
+Model alert rate,Share of transactions alerted ('alert_static'),"2.01% (160 of 7,967)","2.62% (71 of 2,709)",change +30.5%,0.0583412,stable,The model's recent alert rate is similar to the reference period.

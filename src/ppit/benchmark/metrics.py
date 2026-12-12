@@ -8,6 +8,8 @@ of precision and recall, which can only be computed where the outcome is known.
 
 from __future__ import annotations
 
+import math
+
 import numpy as np
 from sklearn.metrics import average_precision_score
 
@@ -56,4 +58,46 @@ def average_precision(scores: np.ndarray, labels: np.ndarray) -> float:
     return float(average_precision_score(y, scores[known]))
 
 
-LABEL_BASED = ["precision", "recall", "precision_at_k", "recall_at_k", "average_precision"]
+def alerts_needed_for_recall(scores: np.ndarray, labels: np.ndarray, target: float) -> float:
+    """How many of the highest-scoring transactions must be examined to reach a recall target.
+
+    Transactions are taken in descending score order. The result is the number
+    examined at the point where ``target`` of the known positives has been
+    seen. Transactions with an unknown outcome count toward the number examined.
+    """
+    positives = int((labels == 1).sum())
+    if positives == 0:
+        return float("nan")
+    order = np.argsort(-scores, kind="stable")
+    found = np.cumsum(labels[order] == 1)
+    needed = math.ceil(target * positives)
+    return float(np.searchsorted(found, needed, side="left") + 1)
+
+
+def workload_metrics(
+    scores: np.ndarray, labels: np.ndarray, threshold: float, capacity: int, minutes_per_alert: float
+) -> dict:
+    """Reviewer workload implied by a fixed threshold."""
+    at_threshold = threshold_metrics(scores, labels, threshold)
+    n_alerts = at_threshold["n_alerts"]
+    return {
+        "review_hours": n_alerts * minutes_per_alert / 60.0,
+        "alerts_over_capacity": max(0, n_alerts - capacity),
+        "alerts_per_true_positive": ratio(
+            at_threshold["alerts_with_known_outcome"], at_threshold["alert_true_positives"]
+        ),
+        "alerts_for_recall_50": alerts_needed_for_recall(scores, labels, 0.5),
+        "alerts_for_recall_80": alerts_needed_for_recall(scores, labels, 0.8),
+    }
+
+
+LABEL_BASED = [
+    "precision",
+    "recall",
+    "precision_at_k",
+    "recall_at_k",
+    "average_precision",
+    "alerts_per_true_positive",
+    "alerts_for_recall_50",
+    "alerts_for_recall_80",
+]

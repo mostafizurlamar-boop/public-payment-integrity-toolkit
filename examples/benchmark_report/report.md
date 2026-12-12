@@ -86,6 +86,50 @@ Number of transactions at or above the fixed threshold in each period.
 | 2024-11 | 894 | 15 | 17 | 19 |
 | 2024-12 | 891 | 24 | 21 | 14 |
 
+## Reviewer workload
+
+Review capacity is set at 25 alerts per month, and each alert is assumed to take 20 minutes to review. Both figures are inputs to this run, not measurements. Replace them with figures from your own review records.
+
+**Trained once**
+
+| Period | Alerts | Review hours | Alerts over capacity | Alerts reviewed per known positive found | Alerts needed to reach 50% recall | Alerts needed to reach 80% recall |
+|---|---|---|---|---|---|---|
+| 2024-01 | 16 | 5.3 | 0 | 1.6 | 18 | 32 |
+| 2024-02 | 21 | 7.0 | 0 | 1.2 | 14 | 21 |
+| 2024-03 | 16 | 5.3 | 0 | 1.5 | 27 | 155 |
+| 2024-04 | 14 | 4.7 | 0 | 1.4 | 45 | 668 |
+| 2024-05 | 24 | 8.0 | 0 | 1.3 | 19 | 99 |
+| 2024-06 | 23 | 7.7 | 0 | 1.3 | 14 | 38 |
+| 2024-07 | 19 | 6.3 | 0 | 1.6 | 23 | 289 |
+| 2024-08 | 22 | 7.3 | 0 | 1.3 | 19 | 681 |
+| 2024-09 | 18 | 6.0 | 0 | 1.6 | 33 | 467 |
+| 2024-10 | 32 | 10.7 | 7 | 1.7 | 34 | 566 |
+| 2024-11 | 15 | 5.0 | 0 | n/a | n/a | n/a |
+| 2024-12 | 24 | 8.0 | 0 | n/a | n/a | n/a |
+
+Total review time across 12 periods: 81.3 hours. Alerts exceeded capacity in 1 of 12 periods.
+
+**Retrained each period**
+
+| Period | Alerts | Review hours | Alerts over capacity | Alerts reviewed per known positive found | Alerts needed to reach 50% recall | Alerts needed to reach 80% recall |
+|---|---|---|---|---|---|---|
+| 2024-01 | 16 | 5.3 | 0 | 1.6 | 18 | 32 |
+| 2024-02 | 21 | 7.0 | 0 | 1.2 | 14 | 21 |
+| 2024-03 | 15 | 5.0 | 0 | 1.4 | 27 | 194 |
+| 2024-04 | 13 | 4.3 | 0 | 1.4 | 43 | 723 |
+| 2024-05 | 15 | 5.0 | 0 | 1.2 | 19 | 29 |
+| 2024-06 | 25 | 8.3 | 0 | 1.2 | 15 | 27 |
+| 2024-07 | 14 | 4.7 | 0 | 1.4 | 26 | 64 |
+| 2024-08 | 16 | 5.3 | 0 | 1.1 | 17 | 37 |
+| 2024-09 | 19 | 6.3 | 0 | 1.1 | 18 | 42 |
+| 2024-10 | 29 | 9.7 | 4 | 1.3 | 27 | 57 |
+| 2024-11 | 17 | 5.7 | 0 | n/a | n/a | n/a |
+| 2024-12 | 21 | 7.0 | 0 | n/a | n/a | n/a |
+
+Total review time across 12 periods: 73.7 hours. Alerts exceeded capacity in 1 of 12 periods.
+
+The last two columns do not depend on the threshold. They give the number of transactions a reviewer would have to work through, starting from the highest score, before reaching half or four-fifths of the period's known positives.
+
 ## Detail: trained once
 
 | Period | Transactions | Label coverage | Known positives | Alerts | Precision | Recall | Precision in top 25 | Recall in top 25 | Average precision |
@@ -175,7 +219,7 @@ Logistic regression on standardised features, with classes weighted to offset im
 ## Reproducing this report
 
 ```
-ppit benchmark --data examples/data/synthetic_payments.csv --out examples/benchmark_report --train-end 2024-01-01 --period M --alert-rate 0.02 --review-capacity 25 --label-delay 1 --min-label-coverage 0.8 --seed 0
+ppit benchmark --data examples/data/synthetic_payments.csv --out examples/benchmark_report --train-end 2024-01-01 --period M --alert-rate 0.02 --review-capacity 25 --label-delay 1 --min-label-coverage 0.8 --minutes-per-alert 20 --seed 0
 ```
 
 | Input | Value |
@@ -185,11 +229,11 @@ ppit benchmark --data examples/data/synthetic_payments.csv --out examples/benchm
 
 | Software | Version |
 |---|---|
-| public-payment-integrity-toolkit | 0.1.0 |
+| public-payment-integrity-toolkit | 0.2.0 |
 | python | 3.12.10 |
 | numpy | 2.5.4 |
 | pandas | 3.1.1 |
 | scikit-learn | 1.9.1 |
 | scipy | 1.18.1 |
 
-Files written alongside this report: `metrics_by_period.csv` (every number in the tables above), `scored_transactions.csv` (scores and alert flags for each evaluated transaction), `results.json` (settings, summary and metrics in machine-readable form), and the three charts. The report contains no timestamp, so a repeat run with the same inputs and library versions produces identical files.
+Files written alongside this report: `metrics_by_period.csv` (every number in the tables above), `scored_transactions.csv` (scores and alert flags for each transaction in the training and evaluation windows), `results.json` (settings, summary and metrics in machine-readable form), and the three charts. The report contains no timestamp, so a repeat run with the same inputs and library versions produces identical files.

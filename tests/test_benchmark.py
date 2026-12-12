@@ -35,6 +35,24 @@ def test_top_k_metrics_hand_checked():
     assert m.top_k_metrics(scores, labels, k=50)["top_k"] == 5
 
 
+def test_alerts_needed_for_recall_hand_checked():
+    scores = np.array([0.9, 0.8, 0.7, 0.6, 0.5, 0.4])
+    labels = np.array([0.0, 1.0, NAN, 1.0, 0.0, 1.0])
+    assert m.alerts_needed_for_recall(scores, labels, 0.5) == 4  # two of three positives
+    assert m.alerts_needed_for_recall(scores, labels, 0.8) == 6
+    assert m.alerts_needed_for_recall(scores, labels, 1 / 3) == 2
+    assert math.isnan(m.alerts_needed_for_recall(scores, np.zeros(6), 0.5))
+
+
+def test_workload_metrics_hand_checked():
+    scores = np.array([0.9, 0.8, 0.7, 0.2, 0.1])
+    labels = np.array([1.0, 0.0, NAN, 1.0, 0.0])
+    out = m.workload_metrics(scores, labels, threshold=0.7, capacity=2, minutes_per_alert=30)
+    assert out["review_hours"] == 1.5
+    assert out["alerts_over_capacity"] == 1
+    assert out["alerts_per_true_positive"] == 2.0
+
+
 def test_metrics_undefined_without_known_outcomes():
     scores = np.array([0.9, 0.1])
     labels = np.array([NAN, NAN])
@@ -50,8 +68,10 @@ def result(small_transactions):
 
 def test_evaluation_is_chronological(result, small_transactions):
     assert result.data_info["evaluation_periods"] == [f"2023-{month:02d}" for month in range(7, 13)]
-    scored_dates = pd.to_datetime(result.scored["date"])
-    assert scored_dates.min() >= pd.Timestamp("2023-07-01")
+    scored = result.scored
+    assert pd.to_datetime(scored.loc[scored["window"] == "evaluation", "date"]).min() >= pd.Timestamp("2023-07-01")
+    assert pd.to_datetime(scored.loc[scored["window"] == "training", "date"]).max() < pd.Timestamp("2023-07-01")
+    assert len(scored) == len(small_transactions)
     assert result.data_info["n_train_transactions"] == int((small_transactions["date"] < "2023-07-01").sum())
 
 
