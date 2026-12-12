@@ -1,0 +1,40 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "public-payment-integrity-toolkit"
+dynamic = ["version"]
+description = "Open tools for testing payment-integrity screening methods on public payment, procurement and healthcare-claims data."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "Public Payment Integrity Toolkit contributors" }]
+keywords = ["payment integrity", "procurement", "fraud detection", "benchmark", "concept drift", "synthetic data"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Science/Research",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+]
+dependencies = [
+    "numpy>=1.24",
+    "pandas>=2.0",
+    "scikit-learn>=1.3",
+    "scipy>=1.10",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=7"]
+
+[project.scripts]
+ppit = "ppit.cli:main"
+
+[tool.setuptools.dynamic]
+version = { attr = "ppit.__version__" }
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
