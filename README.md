@@ -117,6 +117,18 @@ Each command writes a Markdown report to its output folder. The reports under [`
 
 To use your own transaction file, see [docs/data_format.md](docs/data_format.md). Run `ppit <command> --help` for every option.
 
+## Standalone packages
+
+Each component is also published as its own repository, with the same code under its own package and command name. Use one of these if you need a single component; use this toolkit if you want them together.
+
+| Component | Repository | Command |
+|---|---|---|
+| Temporal Fraud Detection Benchmark | [temporal-fraud-detection-benchmark](https://github.com/mostafizurlamar-boop/temporal-fraud-detection-benchmark) | `tfdbench` |
+| Payment and Procurement Drift Monitor | [payment-procurement-drift-monitor](https://github.com/mostafizurlamar-boop/payment-procurement-drift-monitor) | `ppdrift` |
+| Procurement Anomaly and Relationship Explorer | [procurement-anomaly-relationship-explorer](https://github.com/mostafizurlamar-boop/procurement-anomaly-relationship-explorer) | `procexplorer` |
+| Synthetic Healthcare Claims Test Generator | [synthetic-healthcare-claims-generator](https://github.com/mostafizurlamar-boop/synthetic-healthcare-claims-generator) | `synclaims` |
+| Pilot Evaluation and Reviewer Report Kit | [pilot-evaluation-report-kit](https://github.com/mostafizurlamar-boop/pilot-evaluation-report-kit) | `pilotkit` |
+
 ## What the results do and do not show
 
 The benchmark shows how one baseline model's alert volume, precision and recall move over time on one data file, under stated assumptions about review capacity and how quickly outcomes become known. The drift monitor shows where recent data differs from reference data. The explorer shows which transactions match a described pattern.
