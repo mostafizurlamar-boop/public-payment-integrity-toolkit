@@ -7,4 +7,4 @@ Everything this package produces is a screening aid. An alert, a drift
 warning, or a benchmark score is not a finding of fraud.
 """
 
-__version__ = "0.2.0"
+__version__ = "0.3.0"

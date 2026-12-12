@@ -90,7 +90,7 @@ ppit drift --data examples/data/synthetic_payments.csv --out examples/drift_repo
 
 | Software | Version |
 |---|---|
-| public-payment-integrity-toolkit | 0.2.0 |
+| public-payment-integrity-toolkit | 0.3.0 |
 | python | 3.12.10 |
 | numpy | 2.5.4 |
 | pandas | 3.1.1 |

@@ -89,6 +89,99 @@ def _cmd_drift(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_explore(args: argparse.Namespace) -> int:
+    from pathlib import Path
+
+    import pandas as pd
+
+    from ppit.explorer import ExplorerConfig, check_against_key, run_explorer
+    from ppit.explorer.report import write_outputs
+
+    columns = _columns(args)
+    df = load_transactions(args.data, columns)
+    vendors = None
+    if args.vendors:
+        vendors = pd.read_csv(args.vendors, dtype={columns.vendor: str})
+        if columns.vendor not in vendors.columns:
+            raise ValueError(f"{args.vendors}: column '{columns.vendor}' not found.")
+    config = ExplorerConfig(
+        invoice_col=args.invoice_col,
+        department_col=args.department_col,
+        address_col=args.address_col,
+        approval_threshold=args.approval_threshold,
+    )
+    result = run_explorer(df, config, columns, vendors)
+
+    command = f"ppit explore --data {Path(args.data).as_posix()} --out {Path(args.out).as_posix()}"
+    if args.vendors:
+        command += f" --vendors {Path(args.vendors).as_posix()}"
+    if args.approval_threshold:
+        command += f" --approval-threshold {args.approval_threshold:g}"
+    if args.key:
+        key = pd.read_csv(args.key, dtype={columns.transaction_id: str})
+        if "scenario" not in key.columns or columns.transaction_id not in key.columns:
+            raise ValueError(f"{args.key}: expected columns '{columns.transaction_id}' and 'scenario'.")
+        result.key_check = check_against_key(result, key, columns.transaction_id)
+        command += f" --key {Path(args.key).as_posix()}"
+    command += f" --top {args.top}"
+
+    paths = write_outputs(result, df, columns, args.out, args.data, file_sha256(args.data), command, args.top)
+    print(f"wrote {paths['report'].as_posix()} ({len(result.alerts)} alerts)")
+    return 0
+
+
+def _cmd_make_claims(args: argparse.Namespace) -> int:
+    from ppit.claims import write_claims
+
+    paths = write_claims(args.out, seed=args.seed, n_claims=args.claims)
+    for path in paths.values():
+        print(f"wrote {path.as_posix()}")
+    return 0
+
+
+def _cmd_check_claims(args: argparse.Namespace) -> int:
+    from pathlib import Path
+
+    import pandas as pd
+
+    from ppit.claims import load_claims, run_checks, scorecard
+    from ppit.claims.report import write_outputs
+
+    claims = load_claims(args.claims)
+    notes = []
+    procedures = None
+    command = f"ppit check-claims --claims {Path(args.claims).as_posix()} --out {Path(args.out).as_posix()}"
+    if args.procedures:
+        procedures = pd.read_csv(args.procedures, dtype={"procedure_code": str})
+        for name in ("procedure_code", "fee", "max_units_per_day"):
+            if name not in procedures.columns:
+                raise ValueError(f"{args.procedures}: column '{name}' not found.")
+        command += f" --procedures {Path(args.procedures).as_posix()}"
+    else:
+        notes.append("The units and charge checks were skipped: no procedure reference table was given.")
+    flags = run_checks(claims, procedures, max_claims_per_provider_day=args.max_claims_per_provider_day)
+    card = None
+    if args.key:
+        key = pd.read_csv(args.key, dtype={"claim_id": str})
+        if "scenario" not in key.columns or "claim_id" not in key.columns:
+            raise ValueError(f"{args.key}: expected columns 'claim_id' and 'scenario'.")
+        card = scorecard(flags, key, len(claims))
+        command += f" --key {Path(args.key).as_posix()}"
+    command += f" --max-claims-per-provider-day {args.max_claims_per_provider_day}"
+    paths = write_outputs(claims, flags, card, notes, args.out, args.claims, file_sha256(args.claims), command)
+    print(f"wrote {paths['report'].as_posix()} ({flags['claim_id'].nunique()} claims flagged)")
+    return 0
+
+
+def _cmd_pilot_kit(args: argparse.Namespace) -> int:
+    from ppit.pilot_kit import copy_templates
+
+    for path in copy_templates(args.out, overwrite=args.force):
+        print(f"wrote {path.as_posix()}")
+    print("These are blank templates. A template is not an approved pilot.")
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="ppit",
@@ -97,7 +190,7 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--version", action="version", version=f"ppit {ppit.__version__}")
     commands = parser.add_subparsers(dest="command", required=True)
 
-    make_data = commands.add_parser("make-data", help="write the synthetic payment dataset")
+    make_data = commands.add_parser("make-data", help="write the synthetic payment and vendor dataset")
     make_data.add_argument("--out", required=True, help="directory to write the CSV files to")
     make_data.add_argument("--seed", type=int, default=7)
     make_data.add_argument("--months", type=int, default=24)
@@ -136,6 +229,42 @@ def build_parser() -> argparse.ArgumentParser:
     drift.add_argument("--period", choices=["M", "Q"], default="M", help="period for the over-time table")
     _add_column_options(drift, with_label=False)
     drift.set_defaults(func=_cmd_drift)
+
+    explore = commands.add_parser(
+        "explore", help="screen transactions with explained rules and write alerts for human review"
+    )
+    explore.add_argument("--data", required=True, help="transaction CSV file")
+    explore.add_argument("--out", required=True, help="directory to write the alerts to")
+    explore.add_argument("--vendors", help="vendor CSV with the vendor ID and an address column")
+    explore.add_argument("--approval-threshold", type=float, help="approval threshold for the below-threshold rule")
+    explore.add_argument("--key", help="synthetic answer key, to compare alerts with inserted scenarios")
+    explore.add_argument("--top", type=int, default=5, help="alerts per rule shown in full in the report")
+    explore.add_argument("--invoice-col", default="invoice_number")
+    explore.add_argument("--department-col", default="department_id")
+    explore.add_argument("--address-col", default="address")
+    _add_column_options(explore, with_label=False)
+    explore.set_defaults(func=_cmd_explore)
+
+    make_claims = commands.add_parser("make-claims", help="write synthetic healthcare claims with test scenarios")
+    make_claims.add_argument("--out", required=True, help="directory to write the CSV files to")
+    make_claims.add_argument("--seed", type=int, default=11)
+    make_claims.add_argument("--claims", type=int, default=12_000, help="number of ordinary claims to generate")
+    make_claims.set_defaults(func=_cmd_make_claims)
+
+    check_claims = commands.add_parser(
+        "check-claims", help="run explained checks on a claims file and score them against an answer key"
+    )
+    check_claims.add_argument("--claims", required=True, help="claims CSV file")
+    check_claims.add_argument("--out", required=True, help="directory to write the results to")
+    check_claims.add_argument("--procedures", help="procedure reference CSV with fee and max_units_per_day")
+    check_claims.add_argument("--key", help="synthetic answer key with claim_id and scenario")
+    check_claims.add_argument("--max-claims-per-provider-day", type=int, default=40)
+    check_claims.set_defaults(func=_cmd_check_claims)
+
+    pilot_kit = commands.add_parser("pilot-kit", help="copy the blank pilot evaluation templates into a directory")
+    pilot_kit.add_argument("--out", required=True, help="directory to copy the templates to")
+    pilot_kit.add_argument("--force", action="store_true", help="replace existing files with blank templates")
+    pilot_kit.set_defaults(func=_cmd_pilot_kit)
 
     return parser
 

@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.3.0 - 2026-12-11
+
+- Procurement Anomaly and Relationship Explorer: `ppit explore` applies five explained rules (repeated invoice details, unusually frequent payments, payments much larger than a vendor's usual amount, clusters just below an approval threshold, vendors sharing an address). Each alert carries an explanation, evidence, the transactions involved, what to check and common ordinary explanations. Relationship data is written as node and edge tables.
+- Synthetic Healthcare Claims Test Generator: `ppit make-claims` writes fictional claims with six inserted scenarios and an answer key; `ppit check-claims` runs explained checks and scores them against the key.
+- Pilot Evaluation and Reviewer Report Kit: `ppit pilot-kit` copies four templates covering the pilot plan, review capacity and measures, the results report, and the record of authorised disclosure.
+- Contributing guide.
+
 ## 0.2.0 - 2026-12-11
 
 - Payment and Procurement Drift Monitor: `ppit drift` compares a recent period with a reference period across payment amounts, payment frequency, vendor activity, categorical fields and a model's alert rate, and writes a plain-language report. Every report states that a change in patterns does not prove a change in fraud or in model accuracy.
